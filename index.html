@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 나의 독서기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wall: #f5ead6;
+  --paper: #fffaf0;
+  --ink: #38281a;
+  --soft: #6d5642;
+  --line: #d9c4a3;
+  --wood: #a56d3d;
+  --wood-dark: #74471f;
+  --green: #2c5a47;
+  --red: #9c3b2c;
+  --serif: "Gamja Flower", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --sans: "Gamja Flower", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --cover-w: 136px;
+  --cover-h: 200px;
+  --plank: 18px;
+  --row: 262px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--wall); color: var(--ink);
+  font: 21px/1.6 var(--sans); word-break: keep-all; overflow-wrap: anywhere;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.35; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, select, a { touch-action: manipulation; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 24px 56px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 8px 20px; border-radius: 8px; white-space: nowrap;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none;
+}
+.btn:hover { border-color: var(--wood); }
+.btn.main { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+.btn.main:hover { background: #214838; }
+.btn.danger { color: var(--red); }
+.btn.plain { background: none; border-color: transparent; padding-inline: 8px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 책장 */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.top h1 { font-size: 40px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.filters select, .chip {
+  min-height: 46px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper);
+}
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.case {
+  border: 14px solid var(--wood-dark); border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(80, 48, 18, .25);
+  padding: 0 12px;
+  background:
+    repeating-linear-gradient(to bottom,
+      transparent 0 calc(var(--row) - var(--plank)),
+      #bd8450 calc(var(--row) - var(--plank)) calc(var(--row) - var(--plank) + 3px),
+      var(--wood) calc(var(--row) - var(--plank) + 3px) var(--row)),
+    repeating-linear-gradient(to bottom,
+      rgba(70, 38, 10, .30) 0, rgba(70, 38, 10, 0) 34px, rgba(70, 38, 10, 0) var(--row)),
+    #e6cda5;
+}
+.shelf {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--cover-w) + 20px), 1fr));
+  grid-auto-rows: var(--row); list-style: none; margin: 0; padding: 0;
+  min-height: calc(var(--row) * 2);
+}
+.shelf li { display: flex; align-items: flex-end; justify-content: center; padding-bottom: var(--plank); }
+.shelf a { display: block; color: inherit; text-decoration: none; }
+.shelf .cover { transition: transform .16s ease-out; }
+.shelf a:hover .cover { transform: translateY(-8px); }
+.shelf .none { grid-column: 1 / -1; text-align: center; align-items: center; }
+
+/* 표지 */
+.cover {
+  position: relative; width: var(--cover-w); height: var(--cover-h); overflow: hidden;
+  border-radius: 2px 5px 5px 2px; background: var(--c, #5b4a3a); color: #fff8ea;
+  box-shadow: 3px 3px 8px rgba(50, 28, 8, .42);
+  font-family: var(--serif); display: flex; flex-direction: column; text-align: left;
+}
+.cover::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to right, rgba(0,0,0,.25) 0 3px, rgba(255,255,255,.16) 4px 6px, transparent 10px);
+}
+/* 실제 표지는 잘리지 않도록 책마다 원래 비율을 지킵니다. */
+.cover.pic { width: fit-content; }
+.cover img { display: block; height: var(--cover-h); width: auto; max-width: var(--cover-w); object-fit: cover; }
+.cover b { font-size: 22px; line-height: 1.35; padding: 18px 10px 0 16px; }
+.cover i { font-style: normal; font-size: 18px; padding: 2px 10px 0 16px; }
+.cover small { margin-top: auto; font-size: 16px; line-height: 1.35; padding: 0 10px 14px 16px; }
+.cover.v1 { background: linear-gradient(to bottom, #f7ecd6 0 58%, var(--c) 58%); }
+.cover.v1 b, .cover.v1 i { color: #33241a; }
+.cover.v2 b { padding-top: 34px; }
+.cover.v2::before { content: ""; position: absolute; top: 18px; left: 16px; width: 34px; height: 4px; background: currentColor; }
+.tag {
+  position: absolute; z-index: 1; right: 0; bottom: 44px; padding: 2px 9px;
+  background: var(--paper); color: var(--ink); font: 700 17px/1.4 var(--sans);
+}
+
+.note { margin-top: 28px; color: var(--soft); font-size: 19px; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn:disabled { opacity: .6; cursor: default; }
+.gate { max-width: 460px; margin: 16vh auto 0; text-align: center; }
+.gate h1 { font-size: 47px; }
+.gate p { margin: 14px 0 26px; }
+#loginErr { color: var(--red); }
+
+/* 책 기록 */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.record { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 44px; align-items: start; }
+.record > aside { --cover-w: 200px; --cover-h: 294px; }
+.record > aside .cover b { font-size: 32px; }
+.record h1 { font-size: 40px; }
+.by { color: var(--soft); margin-top: 6px; }
+.stars { color: #a86512; font-size: 26px; letter-spacing: 3px; line-height: 1.4; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; margin: 18px 0 0; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; }
+.meter { height: 10px; max-width: 320px; border-radius: 5px; background: #e4d2b3; margin: 6px 0; overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--green); }
+section { margin-top: 38px; }
+section h2 { font-size: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.prose { font-family: var(--serif); font-size: 22px; line-height: 1.9; white-space: pre-wrap; max-width: 38em; }
+.item { padding: 14px 0; }
+.item + .item { border-top: 1px dashed var(--line); }
+.item h3 { font-size: 21px; color: var(--soft); }
+.itemhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.src { color: var(--soft); font-size: 19px; }
+.empty { color: var(--soft); }
+.find { font-size: 19px; color: var(--green); padding: 10px 0; white-space: nowrap; text-underline-offset: 4px; }
+
+/* 고치기 */
+form { max-width: 760px; }
+form h1 { font-size: 35px; }
+.field { display: block; margin-top: 18px; }
+.field > span, legend { display: block; font-weight: 700; margin-bottom: 6px; padding: 0; }
+input:not([type=radio]):not([type=checkbox]):not([type=file]), textarea, form select {
+  width: 100%; min-height: 50px; padding: 10px 14px; border: 1px solid #b99d76; border-radius: 8px; background: var(--paper);
+}
+textarea { min-height: 90px; line-height: 1.7; resize: vertical; font-family: var(--serif); font-size: 22px; }
+textarea.big { min-height: 210px; }
+fieldset { border: 0; margin: 18px 0 0; padding: 0; min-width: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.opts label {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 16px;
+  border: 1px solid #b99d76; border-radius: 8px; background: var(--paper); cursor: pointer;
+}
+.opts label:has(:checked) { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.opts input { width: 20px; height: 20px; accent-color: var(--green); margin: 0; }
+.starpick { display: flex; gap: 2px; }
+.starpick button { width: 50px; height: 50px; border: 0; background: none; font-size: 34px; line-height: 1; color: #a86512; padding: 0; }
+.prog { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.prog .field { margin-top: 0; }
+.group { padding: 18px 0; border-bottom: 1px dashed var(--line); }
+.group > * + * { margin-top: 10px; }
+.actions {
+  position: sticky; bottom: 0; display: flex; gap: 12px; margin-top: 32px; padding: 14px 0;
+  background: var(--wall); border-top: 1px solid var(--line);
+}
+.actions .main { flex: 1; }
+.coverpick { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin-top: 18px; }
+.coverpick > div:last-child { flex: 1; min-width: 220px; }
+input[type=file] { max-width: 100%; font-size: 19px; }
+
+dialog { border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); padding: 28px; width: min(420px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(45, 28, 12, .55); }
+dialog div { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.check { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; cursor: pointer; }
+.check input { flex: none; width: 24px; height: 24px; margin: 4px 0 0; accent-color: var(--green); }
+
+/* 표지 사진 자르기 */
+#crop { width: min(560px, calc(100vw - 24px)); padding: 20px; }
+#cropBox { display: block; position: relative; width: fit-content; max-width: 100%; margin: 14px auto 0; overflow: hidden; touch-action: none; user-select: none; }
+#cropImg { display: block; max-width: 100%; max-height: 56vh; }
+#cropSel { display: block; position: absolute; margin: 0; cursor: move; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(30, 18, 8, .55); }
+#cropSel i { position: absolute; width: 44px; height: 44px; border: 0 solid #fff; }
+#cropSel [data-c=nw] { left: -2px; top: -2px; border-width: 7px 0 0 7px; cursor: nwse-resize; }
+#cropSel [data-c=ne] { right: -2px; top: -2px; border-width: 7px 7px 0 0; cursor: nesw-resize; }
+#cropSel [data-c=sw] { left: -2px; bottom: -2px; border-width: 0 0 7px 7px; cursor: nesw-resize; }
+#cropSel [data-c=se] { right: -2px; bottom: -2px; border-width: 0 7px 7px 0; cursor: nwse-resize; }
+#cropTools { flex-wrap: wrap; }
+#cropTurn { margin-right: auto; }
+#toast {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 5;
+  background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 8px; max-width: calc(100vw - 32px);
+}
+
+/* 표지에 마우스를 올리면 나오는 문장 쪽지 */
+#peek {
+  position: fixed; z-index: 4; width: min(320px, calc(100vw - 24px)); padding: 14px 18px; pointer-events: none;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 6px 18px rgba(50, 28, 8, .35);
+}
+#peekText { font-size: 21px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+#peekSrc { margin-top: 6px; color: var(--soft); font-size: 17px; line-height: 1.4; }
+
+@media (max-width: 700px) {
+  :root { --cover-w: 94px; --cover-h: 138px; --plank: 14px; --row: 178px; }
+  .wrap { padding: 18px 16px 40px; }
+  .top h1 { font-size: 29px; }
+  .btn { padding-inline: 16px; }
+  .case { border-width: 9px; padding: 0 3px; }
+  .shelf { grid-template-columns: repeat(3, 1fr); }
+  .shelf .cover b { font-size: 18px; padding: 12px 6px 0 11px; }
+  .shelf .cover i { font-size: 16px; padding: 0 6px 0 11px; }
+  .shelf .cover small { font-size: 14px; padding: 0 6px 9px 11px; }
+  .shelf .cover.v2 b { padding-top: 22px; }
+  .shelf .cover.v2::before { top: 11px; left: 11px; }
+  .shelf .tag { text-wrap: balance; bottom: 34px; font-size: 15px; padding: 1px 6px; }
+  .record { grid-template-columns: 1fr; gap: 22px; }
+  .record > aside { --cover-w: 150px; --cover-h: 220px; }
+  .record > aside .cover b { font-size: 25px; }
+  .record h1 { font-size: 33px; }
+  .two { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .shelf .cover { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<div id="toast" role="status" hidden></div>
+<div id="peek" aria-hidden="true" hidden><p id="peekText"></p><p id="peekSrc"></p></div>
+<dialog id="ask"><p id="askText"></p><div><button class="btn" id="askNo">취소</button><button class="btn main" id="askYes"></button></div></dialog>
+<dialog id="shareAsk"><p>지금 책장을 보기 전용 파일로 만듭니다. 인터넷에 올리면 주소를 아는 사람은 누구나 볼 수 있어요.</p>
+<label class="check"><input type="checkbox" id="shareMine"> <span id="shareText"></span></label>
+<div><button class="btn" id="shareNo">취소</button><button class="btn main" id="shareYes">만들기</button></div></dialog>
+<dialog id="crop" aria-labelledby="cropText"><p id="cropText">표지만 남도록 하얀 모서리를 끌어 맞춰 주세요.</p>
+<div id="cropBox"><canvas id="cropImg"></canvas><div id="cropSel"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div></div>
+<div id="cropTools"><button class="btn" id="cropTurn">돌리기</button><button class="btn" id="cropNo">취소</button><button class="btn main" id="cropYes">이대로 쓰기</button></div></dialog>
+
+<!--PRIVATE-START: 게시용 파일에서는 이 부분이 빠집니다-->
+<script>
+/* 패들렛 「독서 LOG」(2026년)에서 옮긴 기록입니다.
+   나의 감상은 선생님 요청으로 옮기지 않았습니다. memo = 줄거리·인물 메모, quotes = 책의 문장
+   end는 패들렛에 글을 올린 날입니다(넥서스만 글에 적힌 대로 2월 말). */
+const SAMPLE = [
+{ id: "s10", cover: "nexus", title: "넥서스", author: "유발 하라리", publisher: "김영사", status: "완독", end: "2026-02-28", },
+
+{ id: "s13", cover: "gurb", title: "구르브 연락 없다", author: "에두아르도 멘도사", publisher: "민음사", status: "완독", end: "2026-01-11",
+  memo: `두 외계인이 지구 탐사를 위해 스페인 카탈루냐의 소도시에 착륙함. 이들은 생김새를 자유자재로 바꿀 수 있는 특성을 이용해 지구인의 생활을 조사하려 하는데, 동료 '구르브'가 유명 여가수(마르타 산체스)로 변신해 탐사에 나선 뒤로 연락이 끊겨 버림.
+혼자 남은 화자 '나'(역시 외계인)는 구르브를 찾아 여러 모습으로 변신해 가며 바르셀로나 곳곳을 헤매고 다님. 하지만 복잡한 대도시에서 구르브는 좀처럼 찾을 수 없음. '나'는 묘수로 막대한 돈을 마련해 아파트를 얻고 구르브의 연락을 기다리는 한편, 음식점 주인 부부와 친분을 쌓고 이웃집 미혼모에게 반하고 술에 취해 사고를 치는 등 요지경 같은 지구 생활에 점점 적응해 감.
+이야기는 외계인 '나'가 매일 기록하는 탐사 일지 형식으로 전개됨. 1992년 올림픽을 앞둔 바르셀로나의 부조리하고 무질서한 모습을, 외계인이라는 이방인의 시선을 빌려 가볍고 유쾌하게 풍자하는 것이 핵심임. 지구인의 삶은 복잡하고 불편하고 모순덩어리로 비치지만, 아이러니하게도 결국 구르브와 '나'는 지구(바르셀로나)에 남기로 하는데, 여기엔 도시를 향한 작가의 애정이 담겨 있음.
+한마디로, 사라진 동료를 찾는 외계인의 좌충우돌 지구 적응기를 통해 대도시의 혼돈과 인간 삶의 우스꽝스러움을 해학적으로 그린 SF 코미디임.` },
+
+{ id: "s14", cover: "postman", title: "포스트맨은 벨을 두 번 울린다", author: "제임스 M. 케인", publisher: "민음사", status: "완독", end: "2026-01-11",
+  memo: `오갈 데 없는 떠돌이 '프랭크'는 우연히 작은 간이식당에 들르는데, 그곳 주인 '닉'(그리스인)이 함께 일하자고 제안함. 망설이던 프랭크는 젊고 매력적인 안주인 '코라'를 보고 그 제안을 받아들임. 나이 차이 많이 나는 남편과의 지루한 삶에 지쳐 있던 코라는 거친 매력의 프랭크와 곧 내연 관계에 빠짐.
+두 사람은 함께하기 위해, 그리고 식당을 차지하기 위해 남편 닉을 없애기로 함. 첫 번째 살해 시도는 실패하지만, 결국 자동차 사고로 위장해 닉을 죽이는 데 성공함. 이 범행 때문에 두 사람은 '새킷'이라는 검사의 집요한 수사를 받게 되고, 법정 공방과 보험금 문제, 서로를 향한 의심 속에서 위태롭게 몰리다가 우여곡절 끝에 처벌을 피함.
+그러나 반전은 그다음임. 살인을 저지르고도 빠져나간 두 사람이 마침내 함께하게 된 순간, 코라가 진짜 교통사고로 목숨을 잃음. 게다가 운전대를 잡고 있던 프랭크는 자신이 저지르지도 않은 코라의 죽음에 대해 살인범으로 몰려 사형을 선고받음. 정작 진짜 살인은 처벌을 면하고, 저지르지 않은 죽음으로 파멸한다는 아이러니가 핵심임.` },
+
+{ id: "s12", cover: "gatsby", title: "위대한 개츠비", author: "F. 스콧 피츠제럴드", publisher: "민음사", status: "완독", end: "2026-01-11", ways: ["오디오북"],
+  memo: `1920년대 미국, 화자 '닉 캐러웨이'는 뉴욕 롱아일랜드로 이사와, 밤마다 성대한 파티를 여는 이웃의 수수께끼 같은 부호 '제이 개츠비'를 알게 됨.
+개츠비는 사실 가난했던 젊은 시절 사랑했던 여인 '데이지'를 다시 만나기 위해 막대한 부를 쌓고 그녀 근처에 자리 잡은 것이었음. 데이지는 이미 바람둥이 부자 '톰 뷰캐넌'과 결혼한 상태지만, 개츠비는 닉의 도움으로 그녀와 재회해 옛사랑을 되살리려 함.
+그러나 자동차 사고로 톰의 정부(머틀)가 목숨을 잃고, 그 차를 몰았던 건 데이지였음에도 개츠비가 모든 걸 뒤집어씀. 결국 머틀의 남편이 개츠비를 범인으로 오해해 그를 총으로 쏘아 죽이고 자신도 목숨을 끊음.
+화려했던 개츠비의 장례식엔 정작 아무도 오지 않고, 데이지는 톰과 함께 아무 일 없었다는 듯 떠나 버림. 닉은 환멸을 느끼며 동부를 떠남. 아메리칸드림의 화려함 이면에 자리한 공허함과 계급의 벽, 이룰 수 없는 꿈을 향한 집착을 그린 작품임.` },
+
+{ id: "s15", cover: "cornille", title: "코르니유 영감님의 비밀 외", author: "알퐁스 도데 외", publisher: "웅진씽크하우스", status: "완독", end: "2026-01-11", ways: ["오디오북"],
+  memo: `프로방스의 시골 마을, 코르니유 영감은 평생 풍차 방앗간을 지켜 온 늙은 방앗간지기임. 그런데 마을에 증기 기관으로 돌아가는 제분소가 들어서면서 사람들이 모두 그쪽으로 밀을 가져가고, 풍차 방앗간들은 하나둘 문을 닫음.
+하지만 코르니유 영감의 풍차만은 여전히 날개를 돌리며, 영감은 밀가루 자루를 실어 나르는 모습을 보임. 사람들은 어떻게 저 혼자 장사가 되는지 의아해함. 게다가 영감은 방앗간 안을 아무에게도 보여 주지 않고, 손녀 비베트까지 내보내며 비밀스럽게 굴었음.
+결국 그 비밀이 드러남. 사실 영감의 방앗간에는 빻을 밀이 하나도 없었음. 풍차 방앗간의 명예와 자존심을 지키기 위해, 영감은 자루에 밀 대신 회반죽 부스러기와 흙을 채워 넣고 빈 방아를 돌리며 여전히 일하는 척했던 것임.
+이 사실을 알게 된 마을 사람들은 가슴이 뭉클해져, 다시 코르니유 영감의 풍차로 밀을 가져다줌. 덕분에 영감은 세상을 떠날 때까지 방아를 돌릴 수 있었고, 그가 죽은 뒤에야 마을의 마지막 풍차도 멈추게 됨.
+낡은 것이 사라지는 시대의 쓸쓸함과, 한 사람의 자존심·장인 정신을 따뜻하게 그린 이야기` },
+
+{ id: "s16", cover: "overcoat", title: "외투·코", author: "니콜라이 고골", publisher: "더클래식", status: "완독", end: "2026-01-11", ways: ["오디오북"],
+  memo: `「외투」(1842)
+주인공 아카키 아카키예비치는 관청에서 서류를 베껴 쓰는 일만 하는, 존재감 없고 가난한 하급 관리임. 동료들에게 늘 놀림과 무시를 당하지만 묵묵히 자기 일에 만족하며 살아감. 어느 겨울, 낡아 해진 외투를 더는 못 입게 되자 그는 온갖 것을 아껴 가며 큰맘 먹고 새 외투를 장만함. 새 외투 덕분에 처음으로 사람들의 주목과 대접을 받으며 잠깐 행복을 누리지만, 바로 그날 밤 강도에게 외투를 빼앗김. 그는 되찾으려고 고위 관리('높으신 분')에게 하소연하지만 오히려 호통만 듣고 쫓겨나고, 상심과 열병 끝에 허무하게 죽고 맘. 그 뒤 페테르부르크에는 밤마다 외투를 빼앗는 아카키의 유령이 나타난다는 소문이 돌고, 결국 자신을 매몰차게 대했던 그 고위 관리의 외투까지 벗겨 간 뒤에야 유령이 사라짐. 짓밟히는 '작은 인간'의 비애를 그린 작품임.
+
+「코」(1836)
+어느 날 아침, 관리 코발료프 소령은 잠에서 깨어 자기 얼굴 한가운데 있어야 할 코가 사라진 것을 발견함. 더 황당한 건, 그 코가 제멋대로 사람 행세를 하며 자신보다 높은 고관 차림으로 마차를 타고 도시를 돌아다니고 있다는 것임. 코발료프는 체면과 출세, 결혼에 지장이 생길까 전전긍긍하며 코를 붙잡아 제자리로 돌려놓으려 하지만 번번이 실패함. 그러던 어느 날, 아무 설명도 없이 코는 다시 그의 얼굴에 원래대로 붙어 있게 됨. 도무지 앞뒤가 맞지 않는 부조리한 이야기를 통해, 겉모습과 지위·체면에 집착하는 인간과 관료 사회의 허위를 풍자한 환상적·희극적 단편임.` },
+
+{ id: "s17", cover: "blum", title: "카타리나 블룸의 잃어버린 명예", author: "하인리히 뵐", publisher: "민음사", status: "완독", end: "2026-01-11", ways: ["독서모임"],
+  memo: `주인공 카타리나 블룸은 27세의 성실한 가정관리사로, 불우한 환경에서 자랐지만 근면하게 돈을 모아 작은 아파트와 중고차를 마련한 자수성가형 인물임.
+이야기는 카타리나가 일간지 〈차이퉁〉의 기자 '퇴트게스'를 살해하는 장면에서 시작해, 시간을 거슬러 그녀가 그 며칠간 겪은 일을 되짚어 나감. 발단은 이러함. 카타리나는 어느 카니발 파티에서 수배자였던 남자 '루트비히 괴텐'을 만나 하룻밤을 함께 보내고, 다음 날 그가 도주하자 그를 미행하던 경찰이 그녀를 조사를 위해 연행함.
+문제는 그다음임. 카타리나는 괴텐의 혐의와 아무런 관련이 없는데도, 경찰 조사를 받는 내내 그녀의 진술과 주변인들의 증언이 선정적인 신문 〈차이퉁〉에 의해 철저히 왜곡됨. 언론은 그녀를 범죄자의 정부, 부도덕한 여자로 몰아가고, 무고한 그녀는 차별과 모욕 속에 명예를 잃고 사회에서 매장당해 감. 결국 견디다 못한 카타리나는 자신을 파멸시킨 기자 퇴트게스를 직접 찾아가 총으로 쏘아 죽이게 됨.
+한마디로, 독자들의 저속한 호기심을 자극하는 선정적인 언론이 어떻게 한 개인의 명예와 인생을 파괴하는지를 처절하게 보여 주는 작품임. 성실하게 살던 평범한 개인이 언론 폭력에 의해 살인자로까지 내몰리는 과정을 통해, 황색 언론의 폭력성을 날카롭게 고발한 소설임.` },
+
+{ id: "s18", famous: { text: `상처는 사랑의 누룩이다.`, src: "" }, cover: "jeolchang", title: "절창", author: "구병모", publisher: "문학동네", status: "완독", end: "2026-01-11",
+  memo: `제목 '절창'은 '베인 상처'라는 뜻으로, 타인의 상처에 손을 대면 그 사람의 마음과 기억을 읽을 수 있는 능력을 가진 한 여성('아가씨')의 이야기임.
+보육원에서 자란 아가씨는 불우한 청소년기를 보내고 생활고에 시달리다가, 불법 사업을 하는 남자 '문오언'에게 의탁하게 됨. 오언은 아가씨에게 보호와 새 삶을 제안하는 듯하지만, 사실은 그녀의 '마음 읽는 능력'을 범죄 사업에 악용함. 아가씨를 대저택에 사실상 가둬 두고, 대상에게 상처를 낸 뒤 그 기억을 읽게 하여 사업의 걸림돌이 되는 자들을 처단해 나감.
+이 저택에 어느 날 아가씨의 입주 '독서(과외) 선생'이 들어오면서 이야기가 시작됨. 이 선생이 바로 소설의 화자 '나'임. 선생은 아가씨의 기이한 능력을 보고도 그녀를 괴물 취급하지 않고, 모두가 오언의 눈치를 보는 집안에서 유일하게 아가씨의 편이 되어 줌. 그렇게 아가씨는 선생에게 조금씩 마음을 열고 오언과 자신에 관한 이야기를 털어놓음.
+그런데 이 독서 선생은 평범한 가정교사가 아니었음. 사실 그녀의 남편은 오래전 오언에게 살해당한 인물임. 남편(기타 선생)은 오언의 저택에 감금되어 착취당하던 아가씨를 구출하려다가 오언의 손에 목숨을 잃었음. 아내인 독서 선생은 남편의 의문사를 밝히고 복수하기 위해, 사재를 털어 흥신소와 계약하고 신분을 위장한 채 입주 독서 교사로 저택에 잠입한 것이었음. 흥신소 직원들은 청소부나 수리공으로 변장해 집안을 관찰하며 선생과 정보를 주고받음.
+여기에 또 다른 반전이 겹침. 아가씨는 과거에 상처를 통해 죽은 남편의 기억까지 읽어낸 적이 있는데, 그 기억 속에는 남편이 사랑하던 한 여인의 얼굴이 담겨 있었음. 아가씨는 그 얼굴을 기억하고 있었고, 자신의 선생으로 온 사람이 바로 그 여인(남편의 아내)이라는 사실을 이미 눈치채고 있었음. 한편 오언은 자기 몸에 칼로 깊은 상처를 내며 아가씨에게 자신을 읽어 달라 호소하지만, 아가씨는 다른 사람은 다 읽어도 오언만은 절대 읽지 않겠다며 끝내 거부함.
+이야기는 파국으로 치달음. 독서 선생은 아가씨의 머리에 총구를 겨눈 채 오언을 위협해 함께 저택을 빠져나가려 하고, 남편의 옛 동료와 만나기로 한 장소로 질주함. 그러나 오언이 갑자기 핸들을 꺾으면서 차량이 난간을 들이받고 추락함. 세 사람 모두 중상을 입고, 결국 오언은 치료 도중 사망함. 아가씨는 회복 중 병원을 탈출해 자취를 감춤. 세월이 흐른 뒤, 독서 선생은 수소문 끝에 아가씨가 외딴섬 수녀원에서 허드렛일을 하며 지내고 있음을 알게 되고, 그런 아가씨를 찾아가는 것으로 소설은 끝이 남.
+결국 이 작품은 상처를 통해 타인을 읽는다는 기이한 설정 위에서, 언어로 쉽게 정의할 수 없는 잔혹하고 기이한 사랑 이야기이자, '읽기'란 본질적으로 오독을 수반하며 우리는 결코 타인을 완전히 읽을 수 없다는 성찰을 담은 소설임.` },
+
+{ id: "s19", cover: "good-doctor", title: "굿 닥터", author: "닐 사이먼", publisher: "지만지드라마", status: "완독", end: "2026-01-12", ways: ["오디오북"],
+  memo: `재채기: 하급 관리가 극장에서 그만 앞자리 고관에게 재채기를 하고, 사과가 받아들여지지 않을까 봐 강박적으로 거듭 사과하다가 결국 신경쇠약으로 죽고 마는 이야기 (체호프의 「관리의 죽음」에 바탕).
+가정교사: 안주인이 순종적인 가정교사의 급료를 온갖 억지 구실로 깎아 거의 한 푼도 안 주는데, 가정교사가 그런데도 고맙다고 하자, 안주인은 이 모든 부당함을 그대로 받아들여선 안 된다고 충고하며 제대로 된 보수를 지급함. 자기 권리를 스스로 지켜야 한다는 씁쓸한 교훈을 담음.
+치과 의사: 치과를 찾은 사제와, 의욕만 앞선 치과 진료소 조수 사이에서 벌어지는 소동을 그림.
+그 밖에도 아버지가 열아홉 살 아들을 데리고 나선 첫 외출, 은행 지배인을 끈질기게 물고 늘어지는 여자, 「갈매기」의 니나 독백으로 오디션을 보는 젊은 여배우 등 인간 군상의 우스꽝스럽고도 애잔한 순간들이 이어짐.` },
+
+{ id: "s20", cover: "wizard", title: "위저드 베이커리", author: "구병모", publisher: "창비", status: "완독", end: "2026-01-13",
+  memo: `주인공과 배경
+주인공은 작중 이름 없이 줄곧 '나'로만 불리는 평범한 고등학생으로, 글을 보고 읽을 때가 아니면 말을 심하게 더듬음. 과거 여섯 살 무렵 어머니에게 청량리역에 버려졌다가 일주일이 지나서야 집에 돌아왔는데, 어머니는 자살 시도를 반복하다 결국 스스로 목숨을 끊음. 이후 아버지가 재혼하면서 새어머니 '배 선생'과 의붓여동생 '무희'와 함께 살게 되는데, 배 선생은 '나'를 마음에 들어하지 않아 학대에 가까운 대우를 하고 아버지는 무관심함.
+
+사건의 발단
+배 선생의 눈치를 보느라 함께 있는 시간을 최소화하려고 매번 빵으로 끼니를 때우다 보니, 주인공은 동네 빵집 '위저드 베이커리'의 단골이 됨. 그러던 어느 날 여동생 무희가 성추행을 당하는 사건이 벌어지고, 주인공이 그 범인으로 지목당함. 누명을 쓴 채 배 선생에게 쫓기던 그는 집에서 뛰쳐나와 위저드 베이커리로 도망침.
+
+위저드 베이커리
+급한 마음에 뛰어든 이 빵집은 언뜻 평범해 보이지만, 사실은 사람들의 주문에 따라 온갖 마법의 빵을 만들어 파는 곳이었음. 주인공은 이곳에서 마법사인 '점장', 그리고 점원 소녀 '파랑새'와 함께 지내게 됨. 점장과 파랑새와 함께 지내며 보고 들은 것들이 그에게 많은 도움이 되고, 사건이 전개될수록 냉소적이던 주인공의 말투도 차츰 누그러짐. 이 과정에서 마법의 빵을 둘러싼 손님들의 사연과 사건들이 얽히며, 밖에서는 무희 성폭행 건이 오히려 상대 쪽에서 명예훼손으로 역소송을 거는 상황으로까지 번짐.
+
+결말 — 두 갈래의 선택
+클라이맥스에서 주인공은 시간을 되돌릴 수 있는 마법 아이템 '타임 리와인더'를 쓸지 말지 선택하게 되고, 소설은 그 선택에 따라 두 개의 결말(Y의 경우 / N의 경우)로 갈라짐.
+Y의 경우(시간을 되돌림): 주인공은 과거로 돌아가 자신의 삶을 바꿈. 3년 뒤 그는 파스타집에서 아르바이트를 하며 말더듬도 나아진 채 의젓하게 살아가고, 할머니가 재혼클럽에서 받아 온 사진 중 배 선생의 얼굴을 본 순간 이유 모를 기시감에 재혼을 반대해 배 선생·무희와 얽히지 않게 됨. 하지만 아버지는 결국 다른 아이를 대상으로 한 아동성범죄자가 되어 구속되고, 무엇보다 자신을 도와준 위저드 베이커리 사람들과의 기억은 모두 사라짐. 우연히 버스에서 낯익은 빵집과 그 앞에서 인사하는 초면의 소녀(파랑새)를 보고 까닭 모를 눈물을 왈칵 쏟는 것으로 끝나는데, 자신을 망친 배 선생은 피했지만 아버지는 변하지 않았고 소중한 기억까지 잃었다는 점에서 사실상 배드 엔딩에 가까움.
+N의 경우(시간을 되돌리지 않음): 주인공은 마법에 기대지 않고 현실에 남아 누명과 정면으로 맞섬. 이 경우 위저드 베이커리에서 함께한 기억을 잃지 않은 채, 마법 빵집에서 얻은 성장을 안고 자신의 삶을 이어 가게 됨.
+정리하면, 학대와 누명 속에 내몰린 소년이 마법의 빵집에 피신해 겪는 성장담이자, 마지막에 '과거를 지우고 편안해지되 소중한 기억까지 잃을 것인가, 아니면 상처를 안고서라도 현실과 기억을 지킬 것인가'를 독자에게 묻는 다크판타지 성장소설임.` },
+
+{ id: "s21", cover: "hello", title: "안녕이라 그랬어", author: "김애란", publisher: "문학동네", status: "완독", end: "2026-01-27",
+  memo: `홈 파티 — 집주인의 미감과 여유가 느껴지는 우아한 집에서 열린 홈 파티에 초대받아 간 인물이, 그 공간 속에서 자신의 초라함과 낯선 불편함을 마주하게 되는 이야기임. (2022 김승옥문학상 우수상)
+숲속 작은 집 — 값싼 물가 덕분에 '생애 처음 누리는 사치'로 한 달간 머무르게 된 해외의 단독주택을 배경으로, 특별한 공간에 들어선 인물의 내면을 그림.
+좋은 이웃 — 정성껏 가꿔 온 전셋집을 새 집주인을 위해 비워 줘야 하는 상황을 통해, 내 집 마련의 기대가 예상치 못한 낯선 감정과 죽음이라는 작별로 이어지는 이야기임. 『난장이가 쏘아올린 작은 공』이 인용되며 '가치'를 묻는 작품임. (2022 오영수문학상)
+이물감 — 은행원 기태가 후배들과 대화하다 앞 세대로서 한마디 '조언'을 했다가 이내 후회하는 이야기로, 세대 간 차이와 헤어짐 속에서 소화되지 못한 '이물감'을 그림.
+레몬케이크 — 회사를 관두고 모은 돈을 전부 털어 문을 연 책방을 배경으로, 주인공 기진이 병원 검사를 위해 서울에 온 엄마와 동행하는 짧은 시간 속에서 '나의 오늘과 당신의 오늘이 다르다'는 자명함과 복잡한 감정을 동시에 느끼는 이야기임.
+안녕이라 그랬어 (표제작) — 지방 소도시를 떠나 서울에 자리 잡고 연애하던 40대 중반 여성이, 아픈 엄마의 간병을 도맡으며 경력이 단절되어 가는 과정을 통해 지방-서울의 격차와 돌봄 노동의 현실, 이별의 정서를 그림.
+빗방울처럼 — 주인공 지수가 모든 것을 잃고 끝장에 내몰린 듯한 상황에 처한 이야기로, 어렵사리 얻은 내 집이 오히려 파국의 불씨가 되는 상실의 순간을 담음.` },
+
+{ id: "s11", famous: { text: `어머니가 내게 물려준 가장 큰 유산은 자신을 연민하지 않는 법이었다.`, src: "" }, cover: "run-dad", title: "달려라, 아비", author: "김애란", publisher: "창비", status: "완독", end: "2026-02-11",
+  quotes: [{ text: `어머니가 내게 물려준 가장 큰 유산은 자신을 연민하지 않는 법이었다. 어머니는 내게 미안해하지도, 나를 가여워하지도 않았다. 그래서 나는 어머니가 고마웠다. 나는 알고 있었다. 내게 '괜찮냐'고 물어보는 사람들이 정말로 물어오는 것은 자신의 안부라는 것을. 어머니와 나는 구원도 이해도 아니나 입석표처럼 당당한 관계였다.`, src: "" }] },
+
+{ id: "s22", famous: { text: `인간은 노력하는 한 방황한다.`, src: "" }, cover: "faust", title: "파우스트", author: "요한 볼프강 폰 괴테", publisher: "민음사", status: "완독", end: "2026-03-02", },
+
+{ id: "s23", cover: "goethe", title: "괴테는 모든 것을 말했다", author: "스즈키 유이", publisher: "리프", status: "완독", end: "2026-03-02",
+  memo: `저명한 괴테 연구가 '도이치'가 홍차 티백에서 출처 불명의 괴테 명언 한 문장을 발견함. 평생 괴테를 연구한 그조차 처음 보는 문장인데, 이상하게도 자신의 이론을 완벽히 요약하는 것처럼 느껴짐. 그는 이 말의 출처를 찾기 시작하고, 여러 괴테 전집을 뒤지고 동료들에게 도움을 청하며 진위를 추적해 나감.
+그 탐색은 점차 인용과 진실, 언어와 믿음의 경계를 넘나들며 도이치의 삶을 뒤흔듦. 출처를 찾을 수 없는 말은 거짓인가, 새로운 진실인가 하는 물음을 던지며, '모든 것은 이미 말해졌더라도 자신의 언어로 다시 말할 때 그 말은 비로소 진짜가 된다'는 메시지를 전하는 지적인 소설임.` },
+
+{ id: "s24", famous: { text: `아무도 차별하지 않는데 차별 받은 느낌에 화가 나는 것만큼 추한 건 없을 거야.`, src: "" }, cover: "nowhere", title: "아무도 오지 않는 곳에서", author: "천선란", publisher: "허블", status: "완독", end: "2026-03-02", },
+
+{ id: "s25", cover: "door", title: "도어", author: "서보 머그더", publisher: "프시케의숲", status: "완독", end: "2026-04-23",
+  memo: `작가인 주인공 '나'와, 그녀의 집안일을 맡은 나이 든 가사도우미 '에메렌츠' 사이의 20여 년에 걸친 관계를 그림. 에메렌츠는 전쟁과 혁명의 역사를 거치며 힘겹게 살아온 인물로, 어려서 부모를 잃고 일찍부터 가정부로 일했으며 교육도 받지 못했지만, 특유의 판단력과 예술 감각, 강인한 존엄을 지닌 사람임. 책과 언어의 세계에 사는 지성인 '나'와, 노동과 실천의 가치만을 믿는 에메렌츠는 무척 대조적이지만, 두 사람은 서로에게 깊이 감응하며 가까워짐.
+이야기의 다른 한 축에는 에메렌츠가 그 누구에게도 절대 열어 보이지 않는 '문'에 얽힌 미스터리가 있음. 작가는 이 '문'의 비밀을 향해 서서히 긴장을 고조시키고, 마침내 그 문이 열리는 장면이 압권으로 꼽힘. 우정이라고도 애정이라고도 이름 붙이기 어려운 두 여성의 관계가 결국 파국에 이르는 과정을 통해, 무엇이 사랑이고 믿음이며 배반인지 묵직한 질문을 던지는 작품임.` },
+
+{ id: "s26", cover: "red", title: "내 이름은 빨강", author: "오르한 파묵", publisher: "민음사", status: "완독", end: "2026-07-29",
+  memo: `튀르키예 작가 오르한 파묵이 쓴 장편 추리소설로, 2006년 노벨문학상 수상에 기여한 대표작임. 16세기 오스만 제국의 이스탄불이 배경임.
+술탄의 명으로 서양 화풍을 받아들인 비밀 책(밀서)의 세밀화 작업이 진행되던 중, 세밀화가 한 명이 살해당하고 이어 작업을 지휘하던 '에니시테'까지 두 번째 희생자가 되면서 이야기가 시작됨. 남자 주인공 '카라'는 사랑하는 여인 '셰큐레'와의 결혼, 그리고 이 연쇄살인의 범인을 찾는 일에 얽히게 됨. '나비', '올리브', '황새'라는 예명을 가진 세밀화가들 가운데 누가 살인자인지가 핵심 미스터리임.
+이 소설의 가장 큰 특징은 서술 방식임. 살해당한 시체, 셰큐레, 카라, 살인자는 물론이고 금화, 나무, 죽음, 빨강(색), 개, 심지어 그림까지 — 등장인물과 사물들이 번갈아 화자로 나서서 각자 "나는 ○○이다"라고 자기 이야기를 하며 사건이 전개되는 다성적(多聲的) 구성임. 동양과 서양, 이슬람 전통 세밀화와 서구 원근법 화풍의 충돌을 배경으로, 예술과 종교·권력·개인의 문제를 녹여 낸 작품임.` },
+
+{ id: "s27", famous: { text: `미래는 여전히 닫힌 봉투 안에 있었고 몇몇 퇴근길에서는 사는 게 형벌 같았다.`, src: "" }, cover: "international", title: "두 사람의 인터내셔널", author: "김기태", publisher: "문학동네", status: "완독", end: "2026-07-29", },
+
+{ id: "s28", famous: { text: `내가 알고 있는 천 개의 단어는 모두 하늘 같은 느낌이었다.`, src: "" }, cover: "blue", title: "천 개의 파랑", author: "천선란", publisher: "허블", status: "완독", end: "2026-07-29",
+  memo: `근미래, 휴머노이드 로봇이 일상에 널리 쓰이는 시대가 배경임.
+경마장의 기수 로봇 '콜리'는 원래 C-27이라 불리던 평범한 기수 로봇이었지만, 우연히 인지 능력 칩이 잘못 장착되면서 스스로 생각하고 느끼는 존재가 됨. 콜리는 자신이 타는 경주마 '투데이'와 교감하며, 투데이의 몸이 망가져 가고 있다는 걸 알아챔. 더 빨리 달리라는 압박 속에서 투데이가 고통받자, 콜리는 투데이를 지키기 위해 경기 도중 스스로 몸을 던져 낙마함. 이 사고로 콜리는 하반신이 부서진 채 폐기를 앞두게 되고, 투데이 역시 경주마로서의 가치를 잃어 안락사 위기에 처함.
+이 사고를 계기로 한 가족이 콜리와 얽힘. 연재는 불확실한 미래 앞에서 방황하는 소녀로, 로봇에 관심이 많아 부서진 콜리를 데려와 직접 수리함. 연재의 언니 우은혜는 열아홉 살로 동물에 관심이 많으며, 어릴 적 앓은 소아마비 때문에 휠체어를 타는 인물임. 두 자매의 엄마 김보경은 경마장 근처에서 삼계탕집을 운영하는데, 젊은 시절엔 영화배우였지만 큰 사고 후 은퇴했고, 자신을 구해 준 소방관과 결혼했으나 남편이 화재 현장에서 순직해 사별한 뒤 지금도 그를 그리워하며 딸들과 생계를 위해 억척스럽게 살아감.
+콜리가 되살아나면서, 은혜는 안락사를 앞둔 투데이를 위해 콜리·연재와 함께 '최후의 달리기'를 계획함. 짧은 삶을 사는 투데이가 마지막으로 자유롭게, 고통 없이 한 번 달리게 해 주려는 시도임. 이 과정에서 상처를 안고 살아가던 인물들이 서로에게 다가가고, 저마다의 애도와 회복을 겪게 됨.
+이 작품은 발전한 기술 속에서 소외되고 상처 입은 존재들 — 안락사 위기의 경주마 투데이, 폐기 직전의 로봇 콜리, 장애를 안고 살아가는 은혜, 미래 앞에 방황하는 연재, 동반자를 잃고 멈춘 시간 속에 있는 보경 — 을 그 누구도 배제하지 않고 따뜻하게 아우름. "우리는 천천히 달려도 된다"는 메시지를 통해 존재의 의미와 위로를 건네는 것이 이야기의 핵심임.` },
+
+{ id: "s29", cover: "quiet", title: "고요한 우연", author: "김수빈", publisher: "문학동네", status: "완독", end: "2026-07-29", },
+
+{ id: "s30", famous: { text: `사랑할 때, 나는 가려지고 훼손된다. 하지만 그게 원래 사랑이 하는 일이라면, 사랑의 목적이라면, 나를 가리고 훼손하려고 사랑이 나를 찾아온 것이라면. 그렇다면 사랑은 필연적으로 적응과 비슷해진다. 몸과 마음을 깎고 자신을 변형시키고 새로운 땅에, 모르는 언어에, 미지의 두려움과 아름다움에 공명하는 일, 사랑은 그것의 또 다른 이름이 된다.`, src: "" }, cover: "summer", title: "여름은 고작 계절", author: "김서해", publisher: "위즈덤하우스", status: "완독", end: "2026-07-29",
+  memo: `2000년대 '아메리칸 드림' 열풍이 끝나 가던 시절, 미국의 작은 소도시가 배경임.
+주인공 '제니'는 열 살 때 부모의 선택으로 미국에 이민 오면서 이야기가 시작됨. 백인 또래들 사이에서 동양인이라는 이유로 소외되는 제니는 어떻게든 무리에 섞이고 싶어 안간힘을 씀. 그런 그녀 앞에 한국에서 건너온 또래 '한나'가 나타나는데, 제니와 닮았으면서도 한나는 있는 그대로의 자신을 당당히 밀어붙이는 아이임. 제니는 한나에게서 동질감을 느끼면서도 동시에 질투와 불편함에 흔들림.
+두 소녀는 여러 번의 여름을 함께 보내지만, 그 관계는 점점 위태로워짐. 그리고 세 번째 여름, 두 사람은 학교의 인기 있는 아이들이 주최한 호숫가 모임에 가게 되고, 그날 밤 단 한 사람만이 호수를 빠져나옴. 이 충격적인 사건을 축으로, 소설은 이민자의 정체성, 타자화된 존재의 불안, 관계 속의 모순을 서늘하게 드러냄.
+친구가 세상의 전부처럼 느껴지고, 무리에 끼기 위해서라면 누군가의 손을 거침없이 놓아 버리기도 하는 사춘기 소녀들의 성장통을 그린 작품임. 제목처럼 누군가에겐 '고작 한 계절'인 여름이, 다른 누군가에겐 평생 지워지지 않는 흔적으로 남는다는 것을 이야기하며, 외로움, 그리고 그럼에도 우리를 구해 내는 사랑과 우정을 되짚는 소설임.` },
+
+{ id: "s31", cover: "women", title: "여자에 관하여", author: "수전 손택", publisher: "윌북", status: "완독", end: "2026-07-29" },
+
+{ id: "s32", cover: "malala", title: "I Am Malala", author: "말랄라 유사프자이", publisher: "Little, Brown", status: "완독", end: "2026-07-29" },
+
+{ id: "s5", cover: "stranger", title: "이방인", author: "알베르 카뮈", publisher: "민음사", status: "완독", end: "2026-08-03",
+  first: { text: `오늘 엄마가 죽었다. 아니, 어쩌면 어제인지도 모르겠다.
+
+Aujourd'hui, maman est morte. Ou peut-être hier, je ne sais pas.`, src: "" },
+  memo: `주인공 뫼르소는 알제리에 사는 평범한 회사원임. 어머니가 죽지만 장례식에서 눈물 한 방울 흘리지 않고, 다음 날엔 여자친구와 해수욕을 하고 코미디 영화를 보며 태연히 지냄.
+이후 그는 어느 뜨거운 여름날 바닷가에서, 강한 햇빛에 눈이 부신 상태로 별다른 이유도 원한도 없이 한 아랍인을 총으로 쏘아 죽임.
+재판에서 법정은 정작 살인보다 '어머니 장례식에서 울지 않은' 그의 냉담한 성정을 집요하게 문제 삼음. 뫼르소는 총을 쏜 이유를 "햇빛 때문"이라 답할 뿐, 뉘우치는 척이나 거짓 감정을 꾸미기를 거부하다가 결국 사형을 선고받음.
+죽음을 앞둔 감방에서 그는 회개를 권하는 사제를 내쫓고, 세계가 아무 의미 없이 무심하다는 것을 받아들이며 오히려 평온과 행복을 느끼는 것으로 끝남. 세상의 관습과 감정을 거부하는 한 인간이 그 '다름' 때문에 단죄되는 과정을 통해 삶의 부조리를 그린 작품임.` },
+
+{ id: "s33", cover: "saunders", title: "작가는 어떻게 읽는가", author: "조지 손더스", publisher: "어크로스", status: "완독", end: "2026-08-03" },
+
+{ id: "s34", cover: "honmono", title: "혼모노", author: "성해나", publisher: "창비", status: "완독", end: "2026-08-03",
+  memo: `혼모노
+주인공 문수는 오랫동안 이름을 날려 온 무당임. 그런데 자신에게 내렸던 신(장수 할멈)이 때마침 앞집으로 이사 온 스무 살 남짓의 신출내기 무당 '신애기'에게로 떠나 버렸을지도 모른다는 불안에 시달림. "흉내만 내는 놈이 뭘 알겠냐"는 신애기의 도발 앞에서 문수는 제대로 대꾸조차 하지 못하고, 신이 떠난 자신이 과연 '진짜' 무당인지 흔들리게 됨.
+
+구의 집: 갈월동 98번지
+'남영동 대공분실'을 바탕으로, 그토록 잔악무도한 고문 건물을 설계한 이가 누구인가를 일종의 추적 다큐멘터리처럼 파고드는 팩션임. 화자 여재화가 옛 제자 '구보승'을 좇는데, 구보승은 대담하지도 창조적이지도 않지만 유난히 합리적이고 도식적인 건축을 하던 인물로, 갈월동 98번지 건물을 '고문받을 인간을 무력하게 만드는' 데 철저히 목적을 맞춰 설계함. "이 공간엔 창을 내지 않는 게 좋겠다"는 식의 비인간적 발상 — 희망을 줬다 뺏어 더 깊은 고통을 준다는 —을 통해, 인간이 인간에게 가하는 극단적 폭력과 '절대악', 그리고 인간을 위한 건축이란 무엇인가를 묻는 작품임.
+
+스무드
+한국계 미국인 예술가 '듀이'가 자신의 전시('스무드')를 위해 처음으로 한국에 옴. 듀이는 종로에서 태극기 집회에 휩쓸려 그들의 '축제' 현장에 들어감. 그곳 노인들이 그의 핸드폰을 충전해 주고 밥을 먹여 주고 선물까지 주며 환대함. 그 환대에 듀이는 한국에 대한 경계를 풂. 그리고 그 환대와 함께 여러 잘못된 정보들이 그에게 흘러들어옴` },
+
+{ id: "s35", cover: "hailmary", title: "프로젝트 헤일메리", author: "앤디 위어", publisher: "알에이치코리아", status: "완독", end: "2026-08-03" },
+
+{ id: "s6", cover: "toji-1", title: "토지", volume: "1부", author: "박경리", publisher: "다산책방", status: "완독", end: "2026-08-03" },
+{ id: "s7", cover: "toji-2", title: "토지", volume: "2부", author: "박경리", publisher: "다산책방", status: "완독", end: "2026-08-03" },
+{ id: "s8", cover: "toji-3", title: "토지", volume: "3부", author: "박경리", publisher: "다산책방", status: "완독", end: "2026-08-03" },
+{ id: "s9", cover: "toji-4", title: "토지", volume: "4부", author: "박경리", publisher: "다산책방", status: "읽고 싶은 책" },
+{ id: "s36", cover: "toji-5", title: "토지", volume: "5부", author: "박경리", publisher: "다산책방", status: "읽고 싶은 책" },
+
+{ id: "s37", cover: "namiya", title: "나미야 잡화점의 기적", author: "히가시노 게이고", publisher: "현대문학", status: "완독", end: "2026-08-04",
+  memo: `문 닫은 지 오래된 '나미야 잡화점'에 좀도둑 세 명(아쓰야, 쇼타, 고헤이)이 도둑질 후 훔친 차가 멈추는 바람에 하룻밤 숨어듦. 밤중에 우편함으로 고민 상담 편지가 들어오는데, 알고 보니 이 가게는 예전에 주인 할아버지 '나미야 유지'가 사람들의 고민에 정성껏 답장을 해주던 곳이었음. 신기하게도 가게 안의 하룻밤과 바깥의 30여 년(1980년대~2012년)이 편지로 연결되어 있어서, 세 도둑은 얼떨결에 과거 사람들의 편지에 답장을 쓰게 됨.
+편지를 보낸 상담자들의 사연이 하나씩 펼쳐짐. 올림픽 훈련과 병든 연인 간병 사이에서 갈등하는 여성 펜싱 선수('달토끼', 본명 기타자와 시즈코), 가업인 생선가게를 이을지 음악의 꿈을 좇을지 고민하는 청년('생선가게 뮤지션'), 유부남과의 관계·임신을 두고 갈등하는 여성('그린 리버'), 물장사로 성공하고 싶어 조언을 구하는 젊은 여성('길 잃은 강아지') 등의 이야기가 이어짐.
+그런데 이 인물들은 모두 '환광원(마루코엔)'이라는 보육원을 중심으로 촘촘히 얽혀 있음. 환광원을 세운 미나즈키 아키코는 젊은 시절 나미야 유지와 사랑했지만 집안의 반대로 헤어진 사람이었고, 그래서 잡화점과 보육원은 보이지 않는 인연으로 이어져 있음. 첫 사연자인 '달토끼' 시즈코는 또 다른 사연자 '길 잃은 강아지' 무토 하루미와 절친한 동네 언니-동생 사이였고, 바로 이 시즈코가 하루미에게 "고민이 있으면 나미야 잡화점에 편지를 보내보라"며 잡화점의 존재를 알려줌. 그 말을 듣고 하루미가 편지를 보낸 것이 두 사람을 잇는 연결 고리가 됨. 처음에 세 도둑은 하루미를 물장사나 동경하는 철없는 아가씨로 여겨 질책하는 답장을 보냈지만, 하루미가 자신의 딱한 사정을 털어놓자 미래(1980년대 일본 거품경제)를 알려주며 "부동산과 주식을 사두었다가 거품이 꺼지기 전에 전부 팔라"는 조언을 해줌. 환광원 출신이던 하루미는 이 조언대로 해서 훗날 큰 부자가 됨.
+한편 '생선가게 뮤지션' 가쓰로는 음악의 꿈을 이어가다 환광원 화재 때 한 아이를 구하고 목숨을 잃는데, 그가 구한 소녀(세리)가 훗날 가수가 되어 그의 자작곡 '재생'을 세상에 알리며 그의 꿈을 대신 이뤄줌. 또 '그린 리버'의 조언 끝에 태어난 아이는 자라서 그 세리의 매니저가 되는 등, 인연들이 시간을 넘어 하나로 이어짐.
+마지막으로, 편지에 답하던 세 도둑 역시 환광원 출신이었고, 그날 밤 그들이 털었던 별장의 주인이 바로 자신들이 과거의 편지로 부자가 되도록 도와준 무토 하루미였다는 사실이 드러남. 나미야 할아버지는 죽기 전 '내 답장이 정말 사람들에게 도움이 됐을까'를 궁금해했는데, 마지막에 세 도둑에게 백지 편지가 도착하고 이들이 정성껏 조언을 적어 보내면서, 시간을 넘나든 모든 인연이 환광원과 잡화점을 중심으로 하나로 이어짐.` },
+
+{ id: "s4", cover: "lord-of-flies", title: "파리대왕", author: "윌리엄 골딩", publisher: "민음사", status: "완독", end: "2026-08-16", },
+
+{ id: "s38", cover: "mockingbird", title: "앵무새 죽이기", author: "하퍼 리", publisher: "열린책들", status: "완독", end: "2026-08-17", },
+
+{ id: "s39", cover: "lightness", title: "참을 수 없는 존재의 가벼움", author: "밀란 쿤데라", publisher: "민음사", status: "완독", end: "2026-09-02", },
+
+{ id: "s40", cover: "zorba", title: "그리스인 조르바", author: "니코스 카잔차키스", publisher: "민음사", status: "완독", end: "2026-09-04",
+  quotes: [{ text: `인간의 영혼이라는 진흙은 아직 예술 작품으로 빚어지지 않은 채 미완성 상태로 남아 있고, 그 내면의 감정도 조잡하고 촌스럽기 그지없다. 그래서 그 어떤 것도 분명하고 확실하게 예측할 수 없다. 만약 인간의 영혼이 미래를 예측할 수 있었다면 우리의 이별은 그때와 사뭇 달랐을 것이다.`, src: "" }] },
+
+{ id: "s3", cover: "solitude", title: "백년의 고독", author: "가브리엘 가르시아 마르케스", publisher: "민음사", status: "완독", end: "2026-09-29", },
+
+{ id: "s41", cover: "loud-solitude", title: "너무 시끄러운 고독", author: "보후밀 흐라발", publisher: "문학동네", status: "완독", end: "2026-11-14", },
+{ id: "s42", cover: "mosun", title: "모순", author: "양귀자", publisher: "쓰다", status: "완독", end: "2026-11-14", },
+{ id: "s43", famous: { text: `당신이 죽은 뒤 장례식을 치르지 못해, 내 삶이 장례식이 되었습니다.`, src: "" }, cover: "boy", title: "소년이 온다", author: "한강", publisher: "창비", status: "완독", end: "2026-11-14", },
+{ id: "s44", cover: "autobio-red", title: "빨강의 자서전", author: "앤 카슨", publisher: "한겨레출판", status: "완독", end: "2026-11-14", },
+{ id: "s45", cover: "spiral", title: "투명한 나선", author: "히가시노 게이고", publisher: "북다", status: "완독", end: "2026-11-14", },
+{ id: "s46", cover: "ahn", title: "보건교사 안은영", author: "정세랑", publisher: "민음사", status: "완독", end: "2026-11-14", },
+{ id: "s47", cover: "bbang", title: "빵충 사육 준수 사항", author: "김혜영", publisher: "안전가옥", status: "완독", end: "2026-11-14", },
+{ id: "s48", cover: "seagull", title: "갈매기", author: "안톤 체호프", publisher: "지만지드라마", status: "완독", end: "2026-11-14", },
+{ id: "s49", cover: "shrimp", title: "체리새우: 비밀글입니다", author: "황영미", publisher: "문학동네", status: "완독", end: "2026-11-14", },
+
+{ id: "s50", cover: "brahms", title: "브람스를 좋아하세요...", author: "프랑수아즈 사강", publisher: "민음사", status: "완독", end: "2026-12-25", },
+{ id: "s2", cover: "ivan-ilyich", title: "이반 일리치의 죽음", author: "레프 톨스토이", publisher: "민음사", status: "완독", end: "2026-12-25",
+  quotes: [
+    { text: `나 또한 내게 주어진 모든 것을 파괴했다는 의식을 간직한 채 개선할 기회도 갖지 못하고 생을 마감한다면 그땐 어떻게 되지? 그는 똑바로 누워 자신의 인생 전체를 전혀 새로운 각도에서 살펴보기 시작했다.`, src: "" },
+    { text: `그건 부서진 건 아니지만 투명해졌다고는 할 수 있었다. 모든 것을 뚫고 나타나는 죽음 앞에 몸을 숨길 수 있는 것은 없어 보였다.`, src: "" }] },
+{ id: "s51", cover: "immortal", title: "불멸", author: "밀란 쿤데라", publisher: "민음사", status: "완독", end: "2026-12-25", },
+{ id: "s1", cover: "animal-farm", title: "동물농장", author: "조지 오웰", publisher: "민음사", status: "완독", end: "2026-12-25",
+  quotes: [{ text: `과거를 지배하는 자는 미래를 지배하고, 현재를 지배하는 자는 과거를 지배한다.
+
+Who controls the past controls the future. Who controls the present controls the past.`, src: "조지 오웰의 다른 소설 『1984』에 나오는 문장" }] },
+{ id: "s52", famous: { text: `풀 수 없는 문제를 만드는 것과 그 문제를 푸는 것, 어느 쪽이 더 어려울까?`, src: "" }, cover: "suspect-x", title: "용의자 X의 헌신", author: "히가시노 게이고", translator: "양억관", publisher: "재인", status: "완독", end: "2026-12-26", }
+].map(({ cover, ...b }, i) => ({ ...b, photo: `covers/${cover}.jpg`, color: i % 8, style: i % 3 }));
+</script>
+<!--PRIVATE-END-->
+<script>
+"use strict";
+// 이 책장의 연도입니다. 해마다 앱을 따로 씁니다.
+const YEAR = "2026", SHELF = "books" + YEAR;
+// 모임용 파일에서는 여기에 책 목록이 들어가고, 보기만 할 수 있습니다.
+const VIEW = null;
+const KEY = "my-reading-log-draft-v2", OLD_KEY = "my-reading-log-draft-v1";
+const STATUS = ["완독", "읽는 중", "읽고 싶은 책", "발췌독"];
+const WAYS = ["종이책", "전자책", "오디오북", "원서", "독서모임"];
+const LINES = [["first", "첫 문장"], ["last", "끝 문장"], ["famous", "가장 유명한 문장"]];
+const COLORS = ["#2f5a4c", "#7c2f2a", "#2d4664", "#8a5a1f", "#5a3a5c", "#4d5a2a", "#1f5c66", "#6b3f2a"];
+
+const $ = (s, el = document) => el.querySelector(s);
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fullTitle = b => b.title + (b.volume ? " " + b.volume : "");
+const dateText = d => { const [y, m, n] = d.split("-"); return `${+y}년 ${+m}월 ${+n}일`; };
+
+let books = [];
+
+let filter = { year: YEAR, status: "전체" };
+let dirty = false, here = "", toastTimer;
+
+/*LOCAL-START*/
+/* 패들렛에서 옮겼던 감상만 저장된 기록에서 한 번 지웁니다. 새로 쓴 감상은 글이 다르므로 남습니다. */
+const OLD_REVIEWS = new Set([1147515140,1200146004,1526314875,612186339,-2084600331,-285615197,-356003101,93129429,-294485767,-2127440591,490552642,978853147,1384108054,251396833,2027117654,-148135846,-282223447,1053012365,1379978579,948639566,-1306913561,-374297635,1296816768,1244039474,-1694428329,-1826706445,-1852998282,-1452465883,1999240241,1052533749,102037609,-854321700,-2068605357,622125424,987121199,1668672723,369196627,-1194539438,-1912163030]);
+function clearMoved(list) {
+  const code = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
+  if (!localStorage.getItem(KEY + "-reviews-cleared"))
+    list = list.map(b => b.review && OLD_REVIEWS.has(code(b.review.trim())) ? { ...b, review: "" } : b);
+  // 『백년의 고독』 인물 관계도도 한 번만 지웁니다.
+  if (!localStorage.getItem(KEY + "-family-cleared"))
+    list = list.map(b => b.id === "s3" && (b.memo || "").startsWith("호세 아르까디오 부엔디아 - 우르슬라") ? { ...b, memo: "" } : b);
+  return list;
+}
+function store(list) {
+  localStorage.setItem(KEY, JSON.stringify(list));
+  localStorage.setItem(KEY + "-reviews-cleared", "1");
+  localStorage.setItem(KEY + "-family-cleared", "1");
+  localStorage.setItem(KEY + "-s52-added", "1");
+  localStorage.setItem(KEY + "-famous-added", "1");
+}
+function load() {
+  try {
+    let v = JSON.parse(localStorage.getItem(KEY));
+    const addMissing = mine => { const ids = new Set(mine.map(b => b.id)); return [...SAMPLE.filter(b => !ids.has(b.id)), ...mine]; };
+    if (Array.isArray(v)) {
+      // 비었거나 첫 연습판의 책만 남은 저장 기록이면 빠진 책을 다시 채웁니다.
+      if (!v.some(b => /^s\d+$/.test(b.id) && +b.id.slice(1) > 12)) v = addMissing(v);
+    } else {
+      // 12권만 있던 첫 연습판에서 직접 고치거나 더한 책은 그대로 이어 갑니다.
+      const old = JSON.parse(localStorage.getItem(OLD_KEY));
+      if (Array.isArray(old)) v = addMissing(old.filter(b => "critic" in b));
+    }
+    if (Array.isArray(v)) {
+      v = clearMoved(v);
+      // 나중에 더한 『용의자 X의 헌신』을 이미 저장된 책장에도 한 번만 넣습니다.
+      if (!localStorage.getItem(KEY + "-s52-added") && !v.some(b => b.id === "s52" || b.title.replace(/\s/g, "") === "용의자X의헌신"))
+        v = [...v, SAMPLE.find(b => b.id === "s52")];
+      // 2026-12-26에 받은 유명한 문장을, 그 칸이 비어 있는 책에만 한 번 넣습니다.
+      if (!localStorage.getItem(KEY + "-famous-added")) {
+        const name = b => b.title.replace(/\s/g, "");
+        v = v.map(b => {
+          const s = SAMPLE.find(x => x.famous && (x.id === b.id || name(x) === name(b)));
+          return s && !b.famous?.text ? { ...b, famous: { ...s.famous } } : b;
+        });
+      }
+      store(v); return v;
+    }
+  } catch (e) {}
+  return structuredClone(SAMPLE);
+}
+/*LOCAL-END*/
+function save(next) {
+  try { store(next); }
+  catch (e) { toast("저장하지 못했어요. 표지 사진을 빼고 다시 해 보세요."); return false; }
+  books = next; return true;
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3500);
+}
+function ask(text, yes) {
+  const d = $("#ask"); $("#askText").textContent = text; $("#askYes").textContent = yes;
+  return new Promise(done => {
+    let ok = false;
+    $("#askYes").onclick = () => { ok = true; d.close(); };
+    $("#askNo").onclick = () => d.close();
+    d.onclose = () => done(ok);
+    d.showModal();
+  });
+}
+function percent(b) {
+  const p = b.progress; if (!p || p.now === "" || p.now == null) return null;
+  const total = p.unit === "%" ? 100 : +p.total;
+  return total > 0 ? Math.max(0, Math.min(100, Math.round(+p.now / total * 100))) : null;
+}
+function cover(b, tag) {
+  const state = b.status === "완독" ? "" :
+    b.status === "읽는 중" && percent(b) != null ? percent(b) + "%" : b.status;
+  const label = tag ? [b.photo && b.volume, state].filter(Boolean).join(" ") : "";
+  const inner = b.photo ? `<img src="${esc(b.photo)}" alt="" loading="lazy">` :
+    `<b>${esc(b.title)}</b>${b.volume ? `<i>${esc(b.volume)}</i>` : ""}<small>${esc(b.author)}</small>`;
+  return `<div class="cover ${b.photo ? "pic" : "v" + (b.style || 0)}" style="--c:${COLORS[b.color || 0]}">${inner}${label ? `<span class="tag">${esc(label)}</span>` : ""}</div>`;
+}
+function findLink(b, what) {
+  const q = encodeURIComponent(`${b.title} ${b.author || ""} ${what}`);
+  return `<a class="find" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${q}" aria-label="${esc(what)} 웹에서 찾기 (새 창)">웹에서 찾기</a>`;
+}
+
+/* ---- 인터넷 저장소 (웹 주소로 열었을 때만 사용) ---- */
+// Firebase 연결 정보입니다. 비밀번호가 아니라 앱의 주소표 같은 것이며, 기록은 저장소 규칙이 지킵니다.
+const FIREBASE = null; /*FIREBASE*/
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
+const ONLINE = !VIEW && !!FIREBASE && /^https?:$/.test(location.protocol);
+let screen_ = ONLINE ? "loading" : "ready";   // loading, login, denied, error, ready
+let cloud = null, pending = false;
+
+async function connect() {
+  if (!FIREBASE) { screen_ = "error"; route(); return; }
+  try {
+    const [A, U, F] = await Promise.all(["app", "auth", "firestore"].map(m => import(`${SDK}firebase-${m}.js`)));
+    const fb = A.initializeApp(FIREBASE), auth = U.getAuth(fb);
+    auth.languageCode = "ko";
+    const fs = F.initializeFirestore(fb, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+    let stop = null;
+    cloud = {
+      login: () => U.signInWithPopup(auth, new U.GoogleAuthProvider()),
+      // 책 하나가 문서 하나입니다. 한 번에 20권씩 나누어 보냅니다.
+      put(list) {
+        const all = [];
+        for (let i = 0; i < list.length; i += 20) {
+          const batch = F.writeBatch(fs);
+          list.slice(i, i + 20).forEach(b => batch.set(F.doc(fs, "users", auth.currentUser.uid, SHELF, b.id), JSON.parse(JSON.stringify(b))));
+          all.push(batch.commit());
+        }
+        return Promise.all(all);
+      },
+      remove: id => F.deleteDoc(F.doc(fs, "users", auth.currentUser.uid, SHELF, id)),
+      async logout() {
+        if (stop) { stop(); stop = null; }
+        await U.signOut(auth);
+        // 함께 쓰는 컴퓨터에 기록이 남지 않도록 임시 저장을 비웁니다.
+        try { await F.terminate(fs); await F.clearIndexedDbPersistence(fs); } catch (e) {}
+        location.replace(location.pathname);
+      }
+    };
+    U.onAuthStateChanged(auth, user => {
+      if (stop) { stop(); stop = null; }
+      if (!user) { books = []; screen_ = "login"; route(); return; }
+      screen_ = "loading"; route();
+      stop = F.onSnapshot(F.collection(fs, "users", user.uid, SHELF), { includeMetadataChanges: true }, snap => {
+        pending = snap.metadata.hasPendingWrites;
+        const first = screen_ !== "ready";
+        if (first && snap.empty && snap.metadata.fromCache && navigator.onLine) return;
+        if (!first && !snap.docChanges().length) return;
+        books = snap.docs.map(d => normalize({ ...d.data(), id: d.id })).filter(Boolean);
+        screen_ = "ready";
+        // 글을 쓰는 중에는 화면을 바꾸지 않습니다.
+        if (first) route(); else if (!$("form")) route(true);
+      }, err => { screen_ = err.code === "permission-denied" ? "denied" : "error"; dirty = false; route(); });
+    });
+  } catch (e) { console.error(e); screen_ = "error"; route(); }
+}
+
+/* 저장 결과: "ok" 저장됨, "later" 인터넷이 이어지면 저장됨, "" 실패 */
+function settle(work) {
+  let late = false;
+  const done = work.then(() => "ok", err => {
+    console.error(err);
+    toast(late ? "조금 전 기록을 저장하지 못했어요. 다시 저장해 주세요." : "저장하지 못했어요. 잠시 뒤 다시 해 보세요.");
+    return "";
+  });
+  const wait = new Promise(r => setTimeout(() => { late = true; r("later"); }, navigator.onLine ? 8000 : 300));
+  return Promise.race([done, wait]);
+}
+async function putBooks(list) {
+  if (cloud) return settle(cloud.put(list));
+  const byId = new Map(list.map(b => [b.id, b]));
+  const next = books.map(b => { const n = byId.get(b.id); byId.delete(b.id); return n || b; });
+  return save([...next, ...byId.values()]) ? "ok" : "";
+}
+async function removeBook(id) {
+  if (cloud) return settle(cloud.remove(id));
+  return save(books.filter(b => b.id !== id)) ? "ok" : "";
+}
+const savedText = (r, text) => r === "later" ? "인터넷에 연결되면 저장돼요. 그때까지 이 창을 닫지 마세요." : text;
+
+/* ---- 백업 ---- */
+function normalize(b) {
+  if (!b || typeof b !== "object" || !/^[\w-]{1,60}$/.test(b.id || "") || !String(b.title || "").trim()) return null;
+  const s = v => typeof v === "string" ? v : "", pair = p => ({ text: s(p?.text), src: s(p?.src) });
+  const day = v => /^\d{4}-\d\d-\d\d$/.test(v || "") ? v : "", num = (v, max) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
+  return {
+    id: b.id, title: String(b.title), volume: s(b.volume), author: s(b.author), translator: s(b.translator), publisher: s(b.publisher),
+    photo: /^(data:image\/|covers\/)/.test(b.photo || "") ? b.photo : "", color: num(b.color, COLORS.length - 1), style: num(b.style, 2),
+    status: STATUS.includes(b.status) ? b.status : "읽고 싶은 책", start: day(b.start), end: day(b.end), stars: num(b.stars, 5),
+    progress: b.progress ? { unit: ["쪽", "%", "부", "권"].includes(b.progress.unit) ? b.progress.unit : "쪽", now: String(b.progress.now ?? ""), total: String(b.progress.total ?? "") } : null,
+    ways: Array.isArray(b.ways) ? WAYS.filter(w => b.ways.includes(w)) : [],
+    review: s(b.review), memo: s(b.memo), first: pair(b.first), last: pair(b.last), famous: pair(b.famous),
+    quotes: Array.isArray(b.quotes) ? b.quotes.map(pair).filter(q => q.text) : [],
+    critic: { text: s(b.critic?.text), name: s(b.critic?.name), where: s(b.critic?.where), url: s(b.critic?.url) }
+  };
+}
+function backup() {
+  const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: "나의독서기록", year: YEAR, version: 1, date: day, books })], { type: "application/json" }));
+  const a = document.createElement("a"); a.href = url; a.download = `나의독서기록-${YEAR}-백업-${day}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+async function restore(file) {
+  let list = null, year = "";
+  try { const v = JSON.parse(await file.text()); year = v.year || ""; if (v.app === "나의독서기록" && Array.isArray(v.books)) list = v.books.map(normalize).filter(Boolean); } catch (e) {}
+  if (!list || !list.length) { toast("나의독서기록 백업 파일이 아니에요."); return; }
+  if (year && year !== YEAR) { toast(`이 파일은 ${year}년 책장의 백업이에요. ${year}년 책장에서 되살려 주세요.`); return; }
+  const have = new Map(books.map(b => [b.id, b])), same = list.filter(b => have.has(b.id)).length;
+  // 연습판 백업에는 표지 그림이 들어 있지 않으므로, 이미 있는 표지를 지킵니다.
+  if (ONLINE) list.forEach(b => { if (b.photo.startsWith("covers/")) b.photo = have.get(b.id)?.photo || ""; });
+  if (!await ask(`책 ${list.length}권을 책장에 넣을까요?${same ? ` 이미 있는 ${same}권은 백업 파일의 내용으로 바뀝니다.` : ""}`, "넣기")) return;
+  toast("책을 넣고 있어요.");
+  const r = await putBooks(list);
+  if (r) { route(); toast(savedText(r, `책 ${list.length}권을 넣었어요.`)); }
+}
+
+/* ---- 모임용 보기 전용 파일 ---- */
+function shareFile() {
+  const d = $("#shareAsk"), n = books.filter(b => b.review || b.stars).length;
+  $("#shareText").textContent = `나의 감상과 별점도 보여 주기 (지금 ${n}권에 적혀 있어요)`;
+  $("#shareMine").checked = false;
+  $("#shareNo").onclick = () => d.close();
+  $("#shareYes").onclick = async () => {
+    const mine = $("#shareMine").checked; d.close(); toast("파일을 만들고 있어요.");
+    try {
+      const url = URL.createObjectURL(new Blob([await viewHtml(mine)], { type: "text/html" }));
+      const a = document.createElement("a"); a.href = url; a.download = "index.html"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      toast("모임용 파일을 내려받았어요. 다운로드 폴더의 index.html입니다.");
+    } catch (e) { console.error(e); toast("표지 자료를 읽지 못했어요. covers-data.js가 같은 폴더에 있는지 봐 주세요."); }
+  };
+  d.showModal();
+}
+async function viewHtml(mine) {
+  // 표지 그림까지 한 파일에 담습니다.
+  if (!window.COVER_DATA) await new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "covers-data.js"; s.onload = ok; s.onerror = no; document.head.append(s);
+  });
+  const list = books.map(b => ({ ...b, photo: (b.photo || "").startsWith("covers/") ? window.COVER_DATA[b.photo] || "" : b.photo, ...(mine ? {} : { review: "", stars: 0 }) }));
+  let code = [...document.scripts].find(s => s.textContent.includes("function viewHtml")).textContent;
+  const from = code.indexOf("/*LOCAL-" + "START*/"), to = code.indexOf("/*LOCAL-" + "END*/");
+  code = code.slice(0, from) + code.slice(to);
+  const data = JSON.stringify(list).replace(/</g, "\\u003c");
+  code = code.replace("const VIEW = " + "null;", () => `const VIEW = ${data};`);
+  const title = `${YEAR} 나의 독서기록`, about = `${YEAR}년에 읽은 책과 생각을 모은 책장입니다.`;
+  return `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><meta name="description" content="${about}">
+<meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap">
+<style>${$("style").textContent}</style></head>
+<body><main class="wrap" id="app"></main><div id="toast" role="status" hidden></div>
+<div id="peek" aria-hidden="true" hidden><p id="peekText"></p><p id="peekSrc"></p></div>
+<script>${code}<\/script></body></html>`;
+}
+
+/* ---- 로그인 전 화면 ---- */
+function gatePage() {
+  const box = (text, more = "") => app.innerHTML = `<section class="gate"><h1>${YEAR} 나의 독서기록</h1><p>${text}</p>${more}</section>`;
+  if (screen_ === "loading") return box("책장을 불러오고 있어요.");
+  if (screen_ === "error") {
+    box(FIREBASE ? "인터넷 저장소에 연결하지 못했어요. 인터넷 연결을 확인해 주세요." : "아직 인터넷 저장소가 연결되지 않았어요.", FIREBASE ? `<button class="btn main" id="again">다시 시도하기</button>` : "");
+    if ($("#again")) $("#again").onclick = () => location.reload();
+    return;
+  }
+  if (screen_ === "denied") {
+    box("이 구글 계정으로는 책장을 볼 수 없어요. 책장 주인의 계정으로 로그인해 주세요.", `<button class="btn main" id="other">다른 계정으로 로그인</button>`);
+    $("#other").onclick = () => cloud.logout();
+    return;
+  }
+  box("읽은 책과 마음에 남은 문장을 모아 두는 나만의 서재", `<button class="btn main" id="login">구글 계정으로 로그인</button><p id="loginErr" role="alert"></p>`);
+  $("#login").onclick = async e => {
+    e.target.disabled = true; $("#loginErr").textContent = "";
+    try { await cloud.login(); } catch (err) {
+      console.error(err);
+      const msg = {
+        "auth/popup-closed-by-user": "로그인 창이 닫혔어요. 다시 눌러 주세요.", "auth/cancelled-popup-request": "로그인 창이 닫혔어요. 다시 눌러 주세요.",
+        "auth/popup-blocked": "브라우저가 로그인 창을 막았어요. 주소창에서 팝업을 허용한 뒤 다시 눌러 주세요.",
+        "auth/unauthorized-domain": "이 주소가 Firebase의 승인된 도메인에 아직 없어요.",
+        "auth/network-request-failed": "인터넷 연결을 확인해 주세요."
+      }[err.code] || "로그인하지 못했어요. 카카오톡 안에서 열었다면 크롬이나 사파리에서 열어 주세요.";
+      if ($("#loginErr")) $("#loginErr").textContent = msg;
+    }
+    if ($("#login")) $("#login").disabled = false;
+  };
+}
+
+/* ---- 문장 쪽지 ---- */
+// 가장 유명한 문장을, 없으면 마음에 남은 문장을 보여 줍니다. 폰의 터치에는 나오지 않습니다.
+const peekLine = b => [b?.famous, ...(b?.quotes || [])].find(q => q?.text?.trim());
+const hidePeek = () => { $("#peek").hidden = true; };
+function showPeek(a) {
+  const q = peekLine(books.find(b => b.id === a.hash.split("/")[2])), n = $("#peek");
+  if (!q) { hidePeek(); return; }
+  $("#peekText").textContent = q.text; $("#peekSrc").textContent = q.src || ""; $("#peekSrc").hidden = !q.src;
+  n.hidden = false;
+  const c = a.getBoundingClientRect(), w = n.offsetWidth, h = n.offsetHeight, right = document.documentElement.clientWidth - w - 12;
+  n.style.left = Math.max(12, Math.min(right, c.left + c.width / 2 - w / 2)) + "px";
+  // 표지 위쪽에 자리가 모자라면 아래쪽에 놓습니다.
+  n.style.top = (c.top - h - 12 >= 8 ? c.top - h - 12 : Math.min(c.bottom + 10, innerHeight - h - 8)) + "px";
+}
+addEventListener("scroll", hidePeek, { passive: true });
+addEventListener("keydown", e => { if (e.key === "Escape") hidePeek(); });
+
+/* ---- 책장 ---- */
+function shelfPage() {
+  hidePeek();
+  const years = [...new Set([YEAR, ...books.map(b => (b.end || "").slice(0, 4)).filter(Boolean)])].sort().reverse();
+  // 다 읽은 날이 없는 책(읽는 중, 읽고 싶은 책)은 어느 해를 골라도 보입니다.
+  const inYear = books.filter(b => filter.year === "전체" || !b.end || b.end.startsWith(filter.year));
+  const shown = inYear.filter(b => filter.status === "전체" || b.status === filter.status)
+    .sort((a, b) => (b.end || "9999").localeCompare(a.end || "9999"));
+  app.innerHTML = `
+    <header class="top"><h1>${YEAR} 나의 독서기록</h1>${VIEW ? "" : `<a class="btn main" href="#/new">책 추가</a>`}</header>
+    <div class="filters">
+      <select id="year" aria-label="연도">${[...years, "전체"].map(y => `<option value="${y}" ${y === filter.year ? "selected" : ""}>${y === "전체" ? "모든 해" : y + "년"}</option>`).join("")}</select>
+      ${["전체", ...STATUS].map(s => `<button class="chip" data-s="${s}" aria-pressed="${s === filter.status}">${s} ${s === "전체" ? inYear.length : inYear.filter(b => b.status === s).length}</button>`).join("")}
+    </div>
+    <div class="case"><ul class="shelf">
+      ${shown.map(b => `<li><a href="#/book/${esc(b.id)}" aria-label="${esc(`${fullTitle(b)}, ${b.author || "저자 없음"}, ${b.status}`)}">${cover(b, true)}</a></li>`).join("") ||
+        `<li class="none"><p>여기에 꽂힌 책이 아직 없어요.</p></li>`}
+    </ul></div>
+    ${VIEW ? `<footer class="note"><p>함께 보는 책장이에요. 표지를 누르면 책 기록이 열립니다.</p></footer>` : `<footer class="note">
+      <p>${ONLINE ? "기록은 인터넷 저장소에 보관되어 폰과 PC에서 함께 보입니다. 가끔 백업 파일도 내려받아 두세요." : "연습용 화면입니다. 바꾼 내용은 이 기기의 브라우저에만 저장됩니다."}</p>
+      <div class="tools"><button class="btn" id="backup">백업 내려받기</button><button class="btn" id="restore">백업에서 되살리기</button>
+      <button class="btn" id="share">모임용 파일 만들기</button>
+      ${ONLINE ? `<button class="btn" id="logout">로그아웃</button>` : `<button class="btn" id="reset">처음 상태로 되돌리기</button>`}</div>
+      <input type="file" id="backupFile" accept=".json,application/json" hidden>
+    </footer>`}`;
+  $("#year").onchange = e => { filter.year = e.target.value; shelfPage(); $("#year").focus(); };
+  app.querySelectorAll(".chip").forEach(c => c.onclick = () => { filter.status = c.dataset.s; shelfPage(); $(`.chip[data-s="${filter.status}"]`).focus(); });
+  app.querySelectorAll(".shelf a").forEach(a => {
+    a.onpointerenter = e => { if (e.pointerType === "mouse") showPeek(a); };
+    a.onpointerleave = hidePeek;
+    a.onfocus = () => { if (a.matches(":focus-visible")) showPeek(a); };
+    a.onblur = hidePeek;
+  });
+  if (VIEW) return;
+  $("#share").onclick = shareFile;
+  $("#backup").onclick = backup;
+  $("#restore").onclick = () => $("#backupFile").click();
+  $("#backupFile").onchange = e => { const file = e.target.files[0]; e.target.value = ""; if (file) restore(file); };
+  if (ONLINE) $("#logout").onclick = async () => {
+    if (pending) { toast("아직 저장 중인 기록이 있어요. 잠시 뒤 다시 눌러 주세요."); return; }
+    if (await ask("로그아웃할까요? 기록은 인터넷 저장소에 그대로 있습니다.", "로그아웃")) cloud.logout();
+  };
+  else $("#reset").onclick = async () => {
+    if (await ask("연습하며 바꾼 내용을 모두 지우고, 패들렛에서 옮긴 처음 상태로 되돌릴까요?", "되돌리기") && save(structuredClone(SAMPLE))) {
+      filter = { year: YEAR, status: "전체" }; shelfPage(); toast("처음 상태로 되돌렸어요.");
+    }
+  };
+}
+
+/* ---- 책 기록 보기 ---- */
+function bookPage(b) {
+  const pct = percent(b), p = b.progress, r = b.critic || {};
+  const line = (v, what, name) => `<div class="item"><div class="itemhead"><h3>${name}</h3>${v && v.text ? "" : findLink(b, what)}</div>
+    ${v && v.text ? `<p class="prose">${esc(v.text)}</p>${v.src ? `<p class="src">${esc(v.src)}</p>` : ""}` : `<p class="empty">아직 적지 않았어요.</p>`}</div>`;
+  const text = (v, none) => v ? `<p class="prose">${esc(v)}</p>` : `<p class="empty">${none}</p>`;
+  app.innerHTML = `
+    <nav class="bar"><a class="btn" href="#/">책장으로</a>${VIEW ? "" : `<a class="btn main" href="#/edit/${esc(b.id)}">고치기</a>`}</nav>
+    <article class="record">
+      <aside>${cover(b)}</aside>
+      <div>
+        <h1>${esc(fullTitle(b))}</h1>
+        <p class="by">${esc([b.author, b.translator && b.translator + " 옮김", b.publisher].filter(Boolean).join(" · "))}</p>
+        ${b.stars ? `<p class="stars" role="img" aria-label="별점 5점 중 ${b.stars}점">${"★".repeat(b.stars)}${"☆".repeat(5 - b.stars)}</p>` : ""}
+        <dl class="facts">
+          <dt>상태</dt><dd>${esc(b.status)}</dd>
+          ${b.status === "읽는 중" && pct != null ? `<dt>진행률</dt><dd>${p.unit === "%" ? "" : `${esc(p.total)}${esc(p.unit)} 중 ${esc(p.now)}${esc(p.unit)}, `}${pct}%<div class="meter"><span style="width:${pct}%"></span></div></dd>` : ""}
+          ${b.start ? `<dt>시작한 날</dt><dd>${dateText(b.start)}</dd>` : ""}
+          ${b.end ? `<dt>다 읽은 날</dt><dd>${dateText(b.end)}</dd>` : ""}
+          ${b.ways && b.ways.length ? `<dt>읽은 방법</dt><dd>${esc(b.ways.join(", "))}</dd>` : ""}
+        </dl>
+        ${VIEW && !b.review ? "" : `<section><h2>나의 감상</h2>${text(b.review, "아직 감상을 적지 않았어요.")}</section>`}
+        ${VIEW && !peekLine(b) && !b.first?.text && !b.last?.text ? "" : `<section><h2>책의 문장</h2>
+          ${LINES.filter(([k]) => !VIEW || b[k]?.text).map(([k, n]) => line(b[k], n, n)).join("")}
+          ${(b.quotes || []).map(q => line(q, "", "마음에 남은 문장")).join("")}
+        </section>`}
+        ${VIEW && !r.text ? "" : `<section><h2>평론</h2>
+          ${r.text ? `<p class="prose">${esc(r.text)}</p><p class="src">${esc([r.name, r.where].filter(Boolean).join(", "))}
+            ${/^https?:\/\//i.test(r.url || "") ? ` <a class="find" target="_blank" rel="noopener noreferrer" href="${esc(r.url)}">원문 보기</a>` : ""}</p>`
+          : `<div class="itemhead"><p class="empty">아직 적지 않았어요.</p>${findLink(b, "평론가 평론")}</div>`}
+        </section>`}
+        ${VIEW && !b.memo ? "" : `<section><h2>줄거리·인물 메모</h2>${text(b.memo, "아직 적지 않았어요.")}</section>`}
+      </div>
+    </article>`;
+}
+
+/* ---- 책 추가, 고치기 ---- */
+/* 사진에서 표지 부분만 잘라 작은 그림으로 돌려줍니다. 취소하면 빈 값입니다. */
+function cropPhoto(img, inset) {
+  const d = $("#crop"), box = $("#cropBox"), sel = $("#cropSel"), view = $("#cropImg"), MIN = .12;
+  const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+  let s;   // 자르는 틀: 사진 전체를 1로 본 왼쪽, 위, 오른쪽, 아래
+  const fit = () => { s = { l: inset, t: inset, r: 1 - inset, b: 1 - inset }; draw(); };
+  const draw = () => Object.assign(sel.style, { left: s.l * 100 + "%", top: s.t * 100 + "%", width: (s.r - s.l) * 100 + "%", height: (s.b - s.t) * 100 + "%" });
+  const paint = (w, h, how) => { view.width = w; view.height = h; const x = view.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); how(x); fit(); };
+  const w = Math.round(img.width * k), h = Math.round(img.height * k);
+  paint(w, h, x => x.drawImage(img, 0, 0, w, h));
+  $("#cropTurn").onclick = () => {
+    const old = document.createElement("canvas"); old.width = view.width; old.height = view.height; old.getContext("2d").drawImage(view, 0, 0);
+    paint(old.height, old.width, x => { x.translate(old.height, 0); x.rotate(Math.PI / 2); x.drawImage(old, 0, 0); });
+  };
+  sel.onpointerdown = e => {
+    e.preventDefault(); sel.setPointerCapture(e.pointerId);
+    const c = e.target.dataset.c || "", from = { ...s }, r = box.getBoundingClientRect(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    sel.onpointermove = m => {
+      const dx = (m.clientX - e.clientX) / r.width, dy = (m.clientY - e.clientY) / r.height;
+      if (!c) {
+        const x = clamp(dx, -from.l, 1 - from.r), y = clamp(dy, -from.t, 1 - from.b);
+        s = { l: from.l + x, t: from.t + y, r: from.r + x, b: from.b + y };
+      } else {
+        if (c.includes("w")) s.l = clamp(from.l + dx, 0, from.r - MIN); else s.r = clamp(from.r + dx, from.l + MIN, 1);
+        if (c.includes("n")) s.t = clamp(from.t + dy, 0, from.b - MIN); else s.b = clamp(from.b + dy, from.t + MIN, 1);
+      }
+      draw();
+    };
+    sel.onpointerup = sel.onpointercancel = () => { sel.onpointermove = null; };
+  };
+  return new Promise(done => {
+    let out = "";
+    $("#cropYes").onclick = () => {
+      const sw = (s.r - s.l) * view.width, sh = (s.b - s.t) * view.height, z = Math.min(1, 420 / sw, 420 * 2 / sh);
+      const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(sw * z)); c.height = Math.max(1, Math.round(sh * z));
+      const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+      x.drawImage(view, s.l * view.width, s.t * view.height, sw, sh, 0, 0, c.width, c.height);
+      out = c.toDataURL("image/jpeg", .82); d.close();
+    };
+    $("#cropNo").onclick = () => d.close();
+    d.onclose = () => { sel.onpointermove = null; done(out); };
+    d.showModal();
+  });
+}
+function formPage(old) {
+  const b = structuredClone(old || { id: "b" + Date.now(), title: "", status: "읽는 중", color: Math.floor(Math.random() * COLORS.length), style: Math.floor(Math.random() * 3) });
+  const p = b.progress || { unit: "쪽", now: "", total: "" }, r = b.critic || {};
+  let stars = b.stars || 0, photo = b.photo || "";
+  const input = (name, label, v, more = "") => `<label class="field"><span>${label}</span><input name="${name}" value="${esc(v)}" ${more}></label>`;
+  const lineField = (k, n) => `<div class="group"><div class="itemhead"><h3 id="l-${k}">${n}</h3><button type="button" class="btn" data-find="${n}">웹에서 찾기</button></div>
+    <textarea name="${k}Text" aria-labelledby="l-${k}">${esc(b[k]?.text)}</textarea>
+    <input name="${k}Src" value="${esc(b[k]?.src)}" placeholder="쪽수나 출처" aria-label="${n}의 쪽수나 출처"></div>`;
+  const back = old ? `#/book/${b.id}` : "#/";
+  app.innerHTML = `
+    <form novalidate>
+      <h1>${old ? "기록 고치기" : "책 추가"}</h1>
+      <p class="by">제목만 있으면 저장할 수 있어요. 나머지는 나중에 채워도 됩니다.</p>
+      <section><h2>책 정보</h2>
+        ${input("title", "제목", b.title, `required aria-describedby="titleErr"`)}
+        <p id="titleErr" role="alert" style="color:var(--red)"></p>
+        <div class="two">${input("author", "저자", b.author)}${input("volume", "부·권", b.volume, `placeholder="예: 1부, 상권"`)}
+        ${input("translator", "옮긴이", b.translator)}${input("publisher", "출판사", b.publisher)}</div>
+        <div class="coverpick"><div id="preview"></div><div>
+          <div class="field"><span>표지 사진</span><div class="opts">
+            ${matchMedia("(any-pointer: coarse)").matches ? `<button type="button" class="btn" id="shoot">사진 찍기</button>` : ""}
+            <button type="button" class="btn" id="pick">사진 고르기</button>
+            <button type="button" class="btn plain" id="noPhoto">사진 빼기</button></div></div>
+          <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+          <input type="file" id="photo" accept="image/*" hidden></div></div>
+      </section>
+      <section><h2>읽기 정보</h2>
+        <fieldset><legend>상태</legend><div class="opts">${STATUS.map(s => `<label><input type="radio" name="status" value="${s}" ${s === b.status ? "checked" : ""}>${s}</label>`).join("")}</div></fieldset>
+        <fieldset id="progBox"><legend>진행률</legend><div class="prog">
+          <label class="field"><span>단위</span><select name="unit">${["쪽", "%", "부", "권"].map(u => `<option ${u === p.unit ? "selected" : ""}>${u}</option>`).join("")}</select></label>
+          ${input("now", "읽은 만큼", p.now, `type="number" min="0" inputmode="numeric"`)}
+          <div id="totalBox">${input("total", "전체", p.total, `type="number" min="1" inputmode="numeric"`)}</div></div></fieldset>
+        <div class="two">${input("start", "시작한 날", b.start, `type="date"`)}<div id="endBox">${input("end", "다 읽은 날", b.end, `type="date"`)}</div></div>
+        <fieldset><legend>읽은 방법</legend><div class="opts">${WAYS.map(w => `<label><input type="checkbox" name="ways" value="${w}" ${(b.ways || []).includes(w) ? "checked" : ""}>${w}</label>`).join("")}</div></fieldset>
+      </section>
+      <section><h2>나의 기록</h2>
+        <fieldset><legend>별점</legend><div class="starpick"></div></fieldset>
+        <label class="field"><span>감상</span><textarea class="big" name="review">${esc(b.review)}</textarea></label>
+        <label class="field"><span>줄거리·인물 메모</span><textarea class="big" name="memo">${esc(b.memo)}</textarea></label>
+      </section>
+      <section><h2>책의 문장</h2>${LINES.map(([k, n]) => lineField(k, n)).join("")}
+        <div id="quotes"></div><p style="margin-top:16px"><button type="button" class="btn" id="addQuote">마음에 남은 문장 더하기</button></p>
+      </section>
+      <section><h2>평론</h2>
+        <div class="itemhead"><p class="empty">짧은 인용과 출처만 적어 주세요.</p><button type="button" class="btn" data-find="평론가 평론">웹에서 찾기</button></div>
+        <label class="field"><span>인용</span><textarea name="criticText">${esc(r.text)}</textarea></label>
+        <div class="two">${input("criticName", "평론가", r.name)}${input("criticWhere", "실린 곳", r.where)}</div>
+        ${input("criticUrl", "링크", r.url, `type="url" placeholder="https://"`)}
+      </section>
+      ${old ? `<section><button type="button" class="btn danger" id="del">이 책 지우기</button></section>` : ""}
+      <div class="actions"><a class="btn" href="${back}">취소</a><button class="btn main">저장하기</button></div>
+    </form>`;
+  const f = $("form"), val = n => f.elements[n].value.trim();
+
+  function preview() {
+    $("#preview").innerHTML = cover({ ...b, photo, title: val("title") || "제목", volume: val("volume"), author: val("author") });
+    $("#noPhoto").hidden = !photo;
+  }
+  function drawStars(focus) {
+    $(".starpick").innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" aria-label="별 ${n}개" aria-pressed="${n === stars}">${n <= stars ? "★" : "☆"}</button>`).join("");
+    [...$(".starpick").children].forEach((x, i) => x.onclick = () => { stars = stars === i + 1 ? 0 : i + 1; dirty = true; drawStars(i); });
+    if (focus != null) $(".starpick").children[focus].focus();
+  }
+  function toggle() {
+    const s = f.elements.status.value;
+    $("#progBox").hidden = s !== "읽는 중";
+    $("#endBox").hidden = s !== "완독" && s !== "발췌독";
+    $("#totalBox").hidden = val("unit") === "%";
+  }
+  function addQuote(q = { text: "", src: "" }) {
+    const d = document.createElement("div"); d.className = "group quote";
+    d.innerHTML = `<div class="itemhead"><h3>마음에 남은 문장</h3><button type="button" class="btn plain">빼기</button></div>
+      <textarea aria-label="마음에 남은 문장">${esc(q.text)}</textarea><input value="${esc(q.src)}" placeholder="쪽수나 출처" aria-label="쪽수나 출처">`;
+    $("button", d).onclick = () => { d.remove(); dirty = true; };
+    $("#quotes").append(d); return d;
+  }
+  (b.quotes || []).forEach(addQuote); preview(); drawStars(); toggle();
+
+  f.oninput = () => { dirty = true; preview(); toggle(); };
+  $("#addQuote").onclick = () => { $("textarea", addQuote()).focus(); dirty = true; };
+  $("#noPhoto").onclick = () => { photo = ""; dirty = true; preview(); };
+  if ($("#shoot")) $("#shoot").onclick = () => $("#camera").click();
+  $("#pick").onclick = () => $("#photo").click();
+  // 찍은 사진은 배경이 있으므로 자르는 틀을 조금 안쪽에서 시작합니다.
+  for (const [id, inset] of [["#camera", .08], ["#photo", 0]]) $(id).onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+    try {
+      const cut = await cropPhoto(await createImageBitmap(file), inset);
+      if (cut) { photo = cut; dirty = true; preview(); }
+    } catch (err) { toast("이 사진은 열 수 없어요. JPG나 PNG 사진을 골라 주세요."); }
+  };
+  f.querySelectorAll("[data-find]").forEach(x => x.onclick = () => {
+    if (!val("title")) { toast("제목을 먼저 적어 주세요."); f.elements.title.focus(); return; }
+    window.open("https://www.google.com/search?q=" + encodeURIComponent(`${val("title")} ${val("author")} ${x.dataset.find}`), "_blank", "noopener");
+  });
+  if (old) $("#del").onclick = async () => {
+    if (await ask(`『${fullTitle(old)}』 기록을 지울까요? 지우면 되살릴 수 없어요.`, "지우기")) {
+      const r = await removeBook(b.id);
+      if (r) { dirty = false; location.hash = "#/"; toast(savedText(r, "기록을 지웠어요.")); }
+    }
+  };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    $("#titleErr").textContent = val("title") ? "" : "제목을 적어 주세요.";
+    if (!val("title")) { f.elements.title.focus(); return; }
+    const status = f.elements.status.value, finished = status === "완독" || status === "발췌독";
+    if (finished && val("start") && val("end") && val("end") < val("start")) {
+      toast("다 읽은 날이 시작한 날보다 빨라요."); f.elements.end.focus(); return;
+    }
+    const pair = k => ({ text: val(k + "Text"), src: val(k + "Src") });
+    const next = {
+      id: b.id, color: b.color, style: b.style, photo, stars, status,
+      title: val("title"), volume: val("volume"), author: val("author"), translator: val("translator"), publisher: val("publisher"),
+      start: val("start"), end: finished ? val("end") : "",
+      progress: status === "읽는 중" ? { unit: val("unit"), now: val("now"), total: val("total") } : null,
+      ways: [...f.querySelectorAll("[name=ways]:checked")].map(x => x.value),
+      review: val("review"), memo: val("memo"), first: pair("first"), last: pair("last"), famous: pair("famous"),
+      quotes: [...f.querySelectorAll(".quote")].map(d => ({ text: $("textarea", d).value.trim(), src: $("input", d).value.trim() })).filter(q => q.text),
+      critic: { text: val("criticText"), name: val("criticName"), where: val("criticWhere"), url: val("criticUrl") }
+    };
+    const button = $(".actions .main", f); button.disabled = true; button.textContent = "저장하고 있어요";
+    const r = await putBooks([next]);
+    button.disabled = false; button.textContent = "저장하기";
+    if (r) { dirty = false; location.hash = `#/book/${b.id}`; toast(savedText(r, "저장했어요.")); }
+  };
+}
+
+/* ---- 화면 이동 ---- */
+function route(stay) {
+  hidePeek();
+  if (screen_ !== "ready") { gatePage(); return; }
+  const [, page, id] = location.hash.split("/"), b = books.find(x => x.id === id);
+  here = location.hash;
+  if (page === "new" && !VIEW) formPage();
+  else if (page === "book" && b) bookPage(b);
+  else if (page === "edit" && b && !VIEW) formPage(b);
+  else shelfPage();
+  if (stay !== true) scrollTo(0, 0);
+}
+addEventListener("hashchange", async () => {
+  if (dirty) {
+    const to = location.hash;
+    if (to === here) return;
+    history.replaceState(null, "", here || "#/");
+    if (!await ask("저장하지 않은 내용이 있어요. 저장하지 않고 나갈까요?", "나가기")) return;
+    dirty = false; history.replaceState(null, "", to || "#/");
+  }
+  route();
+});
+addEventListener("beforeunload", e => { if (dirty || pending) e.preventDefault(); });
+if (ONLINE) { route(); connect(); } else { books = VIEW || load(); route(); }
+</script>
+</body>
+</html>
